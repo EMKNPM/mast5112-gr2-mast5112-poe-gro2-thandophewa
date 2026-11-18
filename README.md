@@ -227,8 +227,6 @@ React Native (n.d.) *React Fundamentals*. Available at: https://reactnative.dev/
 
 **Project Version:** Updated Application – Part 3
 
-**Developer:** [Insert your name]
+**GitHub Repository:** [https://github.com/EMKNPM/mast5112-gr2-mast5112-poe-gro2-thandophewa.git]
 
-**GitHub Repository:** [Insert your public GitHub repository link]
-
-**YouTube Demonstration:** [Insert your application demonstration video link]
+**YouTube Demonstration:** [https://youtu.be/I7wqvBPhnmE]
