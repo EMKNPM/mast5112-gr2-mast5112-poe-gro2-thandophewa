@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet,Text,View,TextInput, FlatList,TouchableOpacity,ScrollView,Alert,KeyboardAvoidingView, Platform, } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
@@ -82,6 +82,32 @@ function HomeScreen({navigation,menuItems,successMessage,}: {
   menuItems: MenuItem[];
   successMessage: string;
 }) {
+
+  const [search, setSearch] = useState('');
+  const [courseFilter, setCourseFilter] = useState('All');
+  const filteredItems = useMemo(() => {
+  return menuItems.filter((item) =>
+    item.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+    (courseFilter === 'All' || item.course === courseFilter)
+  );
+  const average = menuItems.length
+  ? menuItems.reduce((sum, item) => sum + item.price, 0) / menuItems.length
+  : 0;
+
+const totalItems = menuItems.length;
+
+const starterCount = menuItems.filter(
+  (item) => item.course === 'Starter'
+).length;
+
+const mainCourseCount = menuItems.filter(
+  (item) => item.course === 'Main Course'
+).length;
+
+const dessertCount = menuItems.filter(
+  (item) => item.course === 'Dessert'
+).length;
+}, [menuItems, search, courseFilter]);
   const renderItem = ({ item }: { item: MenuItem }) => (
     <View style={styles.menuRow}>
       <View style={styles.menuRowLeft}>
@@ -97,7 +123,25 @@ function HomeScreen({navigation,menuItems,successMessage,}: {
       </View>
       <Text style={styles.menuPrice}>R{item.price.toFixed(2)}</Text>
     </View>
+    
   );
+  const totalItems = menuItems.length;
+
+const average = menuItems.length > 0
+  ? menuItems.reduce((sum, item) => sum + item.price, 0) / menuItems.length
+  : 0;
+
+const starterCount = menuItems.filter(
+  (item) => item.course === 'Starter'
+).length;
+
+const mainCourseCount = menuItems.filter(
+  (item) => item.course === 'Main Course'
+).length;
+
+const dessertCount = menuItems.filter(
+  (item) => item.course === 'Dessert'
+).length;
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
@@ -106,6 +150,31 @@ function HomeScreen({navigation,menuItems,successMessage,}: {
           <Text style={styles.successBannerText}>✓ {successMessage}</Text>
         </View>
       )}
+      <TextInput
+  placeholder="Search by dish name..."
+  value={search}
+  onChangeText={setSearch}
+  style={styles.input}
+/>
+
+<Picker
+  selectedValue={courseFilter}
+  onValueChange={setCourseFilter}
+>
+  <Picker.Item label="All Courses" value="All" />
+  <Picker.Item label="Starter" value="Starter" />
+  <Picker.Item label="Main Course" value="Main Course" />
+  <Picker.Item label="Dessert" value="Dessert" />
+</Picker>
+
+<TouchableOpacity
+  onPress={() => {
+    setSearch('');
+    setCourseFilter('All');
+  }}
+>
+  <Text>Clear Search and Filter</Text>
+</TouchableOpacity>
 
       <View style={styles.listHeader}>
         <Text style={styles.sectionTitle}>Menu items</Text>
@@ -114,8 +183,26 @@ function HomeScreen({navigation,menuItems,successMessage,}: {
         </View>
       </View>
 
+      <Text>Menu Statistics</Text>
+
+<Text>
+  Total Items: {totalItems}
+</Text>
+<Text>
+  Average Price: R{average.toFixed(2)}
+  </Text>
+<Text>
+  Starters: {starterCount}
+  </Text>
+<Text>
+  Main Courses: {mainCourseCount}
+  </Text>
+<Text>
+  Desserts: {dessertCount}
+  </Text>
+
       <FlatList
-        data={menuItems}
+        data={filteredItems}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         style={styles.list}
@@ -129,6 +216,8 @@ function HomeScreen({navigation,menuItems,successMessage,}: {
               Tap "Add Menu Item" below to add your first dish.
             </Text>
           </View>
+
+          
         }
       />
 
@@ -142,6 +231,8 @@ function HomeScreen({navigation,menuItems,successMessage,}: {
         </TouchableOpacity>
       </View>
     </SafeAreaView>
+
+    
   );
 }
 
@@ -152,6 +243,7 @@ type Errors = {
   course?: string;
   price?: string;
 };
+
 
 function AddMenuItemScreen({
   navigation,
